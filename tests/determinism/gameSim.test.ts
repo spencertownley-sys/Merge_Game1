@@ -48,19 +48,27 @@ function runSession(
   return { final, events, dropsAccepted };
 }
 
+// Two full 120-drop sessions take ~3s on a fast machine; slow or shared CI runners can pass
+// vitest's 5s default, so give this CPU-bound test more room.
+const LONG_SESSION_TIMEOUT_MS = 30_000;
+
 describe('GameSim determinism', () => {
-  it('same seed + same input log => identical final state and event stream', () => {
-    const log = makeInputLog(99, 120);
-    const a = runSession({ seed: 20260929 }, log);
-    const b = runSession({ seed: 20260929 }, log);
-    expect(a.dropsAccepted).toBe(b.dropsAccepted);
-    expect(a.final).toEqual(b.final);
-    expect(a.events).toEqual(b.events);
-    // Sanity: the session actually did something.
-    expect(a.final.balls.length).toBeGreaterThan(0);
-    expect(a.events.some((e) => e.type === 'merge')).toBe(true);
-    expect(a.final.score).toBeGreaterThan(0);
-  });
+  it(
+    'same seed + same input log => identical final state and event stream',
+    { timeout: LONG_SESSION_TIMEOUT_MS },
+    () => {
+      const log = makeInputLog(99, 120);
+      const a = runSession({ seed: 20260929 }, log);
+      const b = runSession({ seed: 20260929 }, log);
+      expect(a.dropsAccepted).toBe(b.dropsAccepted);
+      expect(a.final).toEqual(b.final);
+      expect(a.events).toEqual(b.events);
+      // Sanity: the session actually did something.
+      expect(a.final.balls.length).toBeGreaterThan(0);
+      expect(a.events.some((e) => e.type === 'merge')).toBe(true);
+      expect(a.final.score).toBeGreaterThan(0);
+    },
+  );
 
   it('different seeds => different tier sequences', () => {
     const log = makeInputLog(99, 30);
