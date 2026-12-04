@@ -6,9 +6,9 @@ merge into bigger, brighter tiers, restoring color to a series of story "lands" 
 
 ## Play
 
-**▶ [Play in your browser](https://spencertownley-sys.github.io/Merge_Game1/)**. It works on phones
+**▶ [Play in your browser](https://smoosh.straydartstudios.com/)**. It works on phones
 and desktops, and you can install it to your home screen ("Add to Home Screen" / "Install app")
-to play offline. **[Watch the story](https://spencertownley-sys.github.io/Merge_Game1/?story=1)**
+to play offline. **[Watch the story](https://smoosh.straydartstudios.com/?story=1)**
 opens straight into the Journey's painted intro; `?story=<land id>` (for example
 `?story=frostglass-tundra`) plays that land's arrival story.
 
@@ -71,6 +71,13 @@ PWA category). Still owed: a hands-on pass on a real mid-range Android phone and
 `main` once Pages is enabled in the repo settings with "Source: GitHub Actions". For
 Vercel / Cloudflare Pages / Netlify, point the host at `npm run build` with output `dist`
 and leave `VITE_BASE` unset. Verify offline play after the first load once installed.
+
+Every push to `main` is also built and deployed by Cloudflare Workers Builds to
+https://smoosh.straydartstudios.com/, the address the Stray Dart Studios site links to.
+`wrangler.jsonc` names the Worker (`smoosh`), serves `dist` as static files and attaches the
+custom domain. In the Cloudflare dashboard the build command is `npm run build` and the deploy
+command is `npx wrangler deploy`. Link previews use that address unless `VITE_PUBLIC_URL` sets
+another.
 
 Not yet done: the commissioned tier and land art. Photo personalization (Phase 1.5) is
 intentionally not started.
