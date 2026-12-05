@@ -4,6 +4,12 @@ import { VitePWA } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { BRAND_NAME } from './src/config/brand.ts';
+import {
+  HASHED_BUILD_FILE,
+  JOURNEY_ART_CACHE,
+  JOURNEY_ART_PATTERN,
+  PRECACHE_GLOBS,
+} from './src/config/pwaCache.ts';
 
 // Deploy-target-agnostic: VITE_BASE sets the public base path ('/' for a root deploy,
 // '/Merge_Game1/' for GitHub Pages, './' for a relative bundle). Default '/'.
@@ -51,7 +57,9 @@ export default defineConfig({
     shareMeta(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'icons/*.png'],
+      includeAssets: ['favicon.png'],
+      // the install icons are fetched by the browser when installing, not by the page
+      includeManifestIcons: false,
       manifest: {
         name: BRAND_NAME,
         short_name: BRAND_NAME,
@@ -75,8 +83,17 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // the painted art (public/assets/**/*.webp) is precached so the game plays offline
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,wasm,woff2}'],
+        // the app shell and Classic's art are precached; Journey art is cached on first view
+        // (src/config/pwaCache.ts), which keeps the first-visit download down
+        globPatterns: PRECACHE_GLOBS,
+        dontCacheBustURLsMatching: HASHED_BUILD_FILE,
+        runtimeCaching: [
+          {
+            urlPattern: JOURNEY_ART_PATTERN,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: JOURNEY_ART_CACHE },
+          },
+        ],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024, // Rapier's embedded wasm makes the worker chunk large
       },
     }),
