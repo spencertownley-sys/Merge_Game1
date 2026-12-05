@@ -1,32 +1,39 @@
-// What the service worker caches, and how (used by vite.config.ts; unit-tested in
+// What the service worker precaches (used by vite.config.ts; unit-tested in
 // tests/unit/pwaCache.test.ts). Paths are relative to the build output / base URL.
 
-// No imports: vite.config.ts loads this file under Node module resolution. Classic mode plays in
-// render/palette.ts DEFAULT_LAND; tests/unit/pwaCache.test.ts keeps the two in step.
-const CLASSIC_LAND = 'sunmeadow-hollow';
+// No imports: vite.config.ts loads this file under Node module resolution.
+// tests/unit/pwaCache.test.ts checks these lists against the art the game actually loads.
 
-/** Precached on install: the app shell (all code, styles, the page, the favicon), the art
- *  Classic mode draws (the motes and the default land's backdrop and frame) and the opening
- *  story a new player sees first, so after the first visit the game opens, plays Classic and
- *  starts the Journey offline. The install-only icons are left to the browser; the other lands'
- *  art is cached the first time it is shown (JOURNEY_ART_PATTERN). */
+/** Lands that have Journey levels (journey/levels), so their frame is drawn around the board. */
+const LANDS_WITH_LEVELS = [
+  'sunmeadow-hollow',
+  'driftmoor-cove',
+  'whisperwood',
+  'thistledown-hills',
+  'copperleaf-orchard',
+  'mistvale-marsh',
+  'emberpeak',
+  'cloudspire-isles',
+  'frostglass-tundra',
+  'neonoko-city',
+  'starlit-harbor',
+];
+
+/** Precached on install, so after the first visit the whole game plays offline (CLAUDE.md
+ *  Step 10): the app shell (all code, styles, the page, the favicon) and every picture the game
+ *  draws: the motes, every land's backdrop (the Journey map shows them all), the frame of every
+ *  land that has levels, and every story panel. Left out: the install icons, which the browser
+ *  fetches itself when installing, and the frames of lands that have no levels yet. */
 export const PRECACHE_GLOBS: string[] = [
   '**/*.{js,css,html,svg,wasm,woff2}',
   'favicon.png',
   'assets/motes/*.webp',
-  `assets/lands/${CLASSIC_LAND}.webp`,
-  `assets/frames/${CLASSIC_LAND}.webp`,
-  'assets/story/intro-*.webp',
-  'assets/story/wick.webp',
+  'assets/lands/*.webp',
+  `assets/frames/{${LANDS_WITH_LEVELS.join(',')}}.webp`,
+  'assets/story/*.webp',
 ];
 
 /** Only Vite's content-hashed build files (assets/<name>-<8-char hash>.<ext>) may be cached by
  *  URL alone. The painted art in public/assets/<dir>/ keeps its file name between edits, so it
  *  must carry a revision or an updated picture would never reach installed players. */
 export const HASHED_BUILD_FILE = /^assets\/[^/]+-[\w-]{8}\.\w+$/;
-
-/** Land backdrops, frames and story panels: cached the first time they load, served from the
- *  cache afterwards (offline included) and refreshed in the background. */
-export const JOURNEY_ART_PATTERN = /\/assets\/(?:lands|frames|story)\/[^/?#]+\.webp(?:[?#].*)?$/;
-
-export const JOURNEY_ART_CACHE = 'journey-art';

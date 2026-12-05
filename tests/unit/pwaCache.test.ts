@@ -1,30 +1,47 @@
-import { readdirSync } from 'node:fs';
+import { globSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HASHED_BUILD_FILE, JOURNEY_ART_PATTERN, PRECACHE_GLOBS } from '../../src/config/pwaCache';
-import { DEFAULT_LAND } from '../../src/render/palette';
-import { landBackdropUrl, landFrameUrl, moteArtUrl } from '../../src/render/assetUrls';
+import { HASHED_BUILD_FILE, PRECACHE_GLOBS } from '../../src/config/pwaCache';
+import { TIERS } from '../../src/config/tiers';
+import { LANDS } from '../../src/journey/lands';
+import { LEVELS } from '../../src/journey/levels';
+import { INTRO_PANELS, LAND_STORIES } from '../../src/journey/stories';
+import { landBackdropUrl, landFrameUrl, moteArtUrl, wickUrl } from '../../src/render/assetUrls';
 
 const publicDir = join(__dirname, '../../public');
 const art = (dir: string): string[] =>
-  readdirSync(join(publicDir, 'assets', dir)).map((f) => `assets/${dir}/${f}`);
+  globSync(`assets/${dir}/*`, { cwd: publicDir }).map((f) => f.replace(/\\/g, '/'));
+/** The painted art files (under public/) that the precache globs pick up. */
+const precachedArt = (): string[] =>
+  globSync(
+    PRECACHE_GLOBS.filter((g) => g.startsWith('assets/')),
+    { cwd: publicDir },
+  )
+    .map((f) => f.replace(/\\/g, '/'))
+    .sort();
+/** Every painted picture the game can load, as a path relative to the base URL. */
+const artTheGameLoads = (): string[] => {
+  const strip = (url: string) => url.replace(/^\//, '');
+  const urls = new Set<string>([
+    ...TIERS.map((t) => moteArtUrl(t.tier)),
+    ...LANDS.map((l) => landBackdropUrl(l.id)),
+    ...LEVELS.map((l) => landFrameUrl(l.land)),
+    ...INTRO_PANELS.map((p) => p.image),
+    ...Object.values(LAND_STORIES).flatMap((s) => s!.panels.map((p) => p.image)),
+    wickUrl(),
+  ]);
+  return [...urls].map(strip).sort();
+};
 
 describe('service worker caching', () => {
-  it('precaches the art Classic mode and the opening story draw, so both work offline', () => {
-    expect(PRECACHE_GLOBS).toContain('assets/motes/*.webp');
-    expect(PRECACHE_GLOBS).toContain(`assets/lands/${DEFAULT_LAND}.webp`);
-    expect(PRECACHE_GLOBS).toContain(`assets/frames/${DEFAULT_LAND}.webp`);
-    expect(PRECACHE_GLOBS).toContain('favicon.png');
-    expect(PRECACHE_GLOBS).toContain('assets/story/intro-*.webp');
+  it('precaches every picture the game draws, so the whole game plays offline after the first visit', () => {
+    expect(precachedArt()).toEqual(artTheGameLoads());
   });
 
-  it('does not precache every painted picture up front', () => {
-    expect(PRECACHE_GLOBS.some((g) => /webp/.test(g) && g.includes('**'))).toBe(false);
-    // only the opening story; each land's arrival story waits until it is shown
-    const story = PRECACHE_GLOBS.filter((g) => g.startsWith('assets/story'));
-    expect(story).toEqual(['assets/story/intro-*.webp', 'assets/story/wick.webp']);
-    expect(PRECACHE_GLOBS.filter((g) => g.startsWith('assets/lands'))).toHaveLength(1);
-    expect(PRECACHE_GLOBS.filter((g) => g.startsWith('assets/frames'))).toHaveLength(1);
+  it('precaches the app shell and the favicon but not the install-only icons', () => {
+    expect(PRECACHE_GLOBS).toContain('**/*.{js,css,html,svg,wasm,woff2}');
+    expect(PRECACHE_GLOBS).toContain('favicon.png');
+    expect(PRECACHE_GLOBS.some((g) => g.includes('icons') || g.includes('png}'))).toBe(false);
   });
 
   it('treats only content-hashed build files as safe to cache by URL alone', () => {
@@ -41,20 +58,5 @@ describe('service worker caching', () => {
       expect(f).not.toMatch(HASHED_BUILD_FILE);
     expect('index.html').not.toMatch(HASHED_BUILD_FILE);
     expect('favicon.png').not.toMatch(HASHED_BUILD_FILE);
-  });
-
-  it('caches every land backdrop, frame and story panel on first view', () => {
-    for (const f of [...art('lands'), ...art('frames'), ...art('story')]) {
-      expect(`https://example.test/Merge_Game1/${f}`).toMatch(JOURNEY_ART_PATTERN);
-      expect(`https://example.test/${f}?v=2`).toMatch(JOURNEY_ART_PATTERN);
-    }
-    expect(landBackdropUrl('whisperwood')).toMatch(JOURNEY_ART_PATTERN);
-    expect(landFrameUrl('whisperwood')).toMatch(JOURNEY_ART_PATTERN);
-  });
-
-  it('leaves the precached motes and the code to the precache', () => {
-    expect(moteArtUrl(3)).not.toMatch(JOURNEY_ART_PATTERN);
-    expect('https://example.test/assets/index-x3zUjtqA.js').not.toMatch(JOURNEY_ART_PATTERN);
-    expect('https://example.test/assets/lands-D8pDN3yv.js').not.toMatch(JOURNEY_ART_PATTERN);
   });
 });
