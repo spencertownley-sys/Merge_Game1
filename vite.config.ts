@@ -13,8 +13,8 @@ const base = process.env.VITE_BASE ?? '/';
 const DESCRIPTION =
   'A gentle physics merge game: gather scattered light and restore colour to the lands.';
 
-/** Absolute URL of the deployed game (set by the deploy workflow), for link previews. */
-const publicUrl = process.env.VITE_PUBLIC_URL;
+/** Absolute URL of the game, for link previews: the studio address unless VITE_PUBLIC_URL sets another. */
+const publicUrl = process.env.VITE_PUBLIC_URL ?? 'https://smoosh.straydartstudios.com/';
 
 /** Writes the real title, a description and link-preview tags into index.html at build time, so
  *  a shared link shows the game's name and icon instead of "Loading…". */
