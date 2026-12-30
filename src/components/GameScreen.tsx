@@ -10,7 +10,8 @@ import { useSettings } from '../store/settingsStore';
 import { useTuning } from '../store/tuningStore';
 import { newRunSeed, useUi } from '../store/uiStore';
 import { useJourney, isLandRestored } from '../store/journeyStore';
-import { runRepository } from '../persistence/RunRepository';
+import { dailyLand, dailySeed, dayLabel, dayNumber } from '../daily/dailyGlow';
+import { runRepository, type DailyStats } from '../persistence/RunRepository';
 import { LevelRuntime, toSimLevelConfig, type LevelStatus } from '../journey/levelRuntime';
 import { anyLevelById, levelNumberLabel } from '../journey/remixes';
 import { tierName } from '../render/coreArt';
@@ -37,7 +38,9 @@ export type GameScreenProps =
       /** Dev-only physics tuning panel (?debug=tuning). */
       tuningPanel?: boolean;
     }
-  | { mode: 'journey'; level: LevelDef };
+  | { mode: 'journey'; level: LevelDef }
+  /** The Daily Glow for `day` (YYYY-MM-DD): today's shared seed, in today's land. */
+  | { mode: 'daily'; day: string; debugSim?: SimLevelConfig };
 
 function statusChanged(a: LevelStatus | null, b: LevelStatus): boolean {
   if (!a) return true;
@@ -48,8 +51,14 @@ function statusChanged(a: LevelStatus | null, b: LevelStatus): boolean {
 
 export function GameScreen(props: GameScreenProps) {
   const level = props.mode === 'journey' ? props.level : null;
-  const seed = props.mode === 'classic' ? props.seed : props.level.seed;
-  const debugSim = props.mode === 'classic' ? props.debugSim : undefined;
+  const day = props.mode === 'daily' ? props.day : null;
+  const seed =
+    props.mode === 'classic'
+      ? props.seed
+      : props.mode === 'daily'
+        ? dailySeed(props.day)
+        : props.level.seed;
+  const debugSim = props.mode !== 'journey' ? props.debugSim : undefined;
   const simLevel = useMemo(() => (level ? toSimLevelConfig(level) : debugSim), [level, debugSim]);
   const clientRef = useRef<SimClient | null>(null);
   const runtimeRef = useRef<LevelRuntime | null>(null);
@@ -76,7 +85,9 @@ export function GameScreen(props: GameScreenProps) {
   const recordJourney = useJourney((s) => s.record);
 
   const mode = props.mode;
-  const levelId = level?.id ?? null;
+  // A Daily Glow run is stored under its day number, so each day keeps its own best.
+  const levelId = level?.id ?? (day ? dayNumber(day) : null);
+  const [dailyStats, setDailyStats] = useState<DailyStats | null>(null);
   const runEnded = gameOver || (levelStatus !== null && levelStatus.outcome !== 'playing');
 
   // Boot the worker + run.
@@ -155,6 +166,10 @@ export function GameScreen(props: GameScreenProps) {
         if (level && levelStatus?.outcome === 'won') {
           await recordJourney(level.id, { stars: levelStatus.stars, score: s.score });
         }
+        if (day) {
+          const stats = await runRepository.getDailyStats(dayNumber(day));
+          if (live) setDailyStats(stats);
+        }
       } catch (err) {
         console.warn('Failed to save run', err);
         toast('Could not save this run.', 'error');
@@ -164,7 +179,7 @@ export function GameScreen(props: GameScreenProps) {
     return () => {
       live = false;
     };
-  }, [runEnded, savedResult, mode, levelId, level, levelStatus, recordJourney, toast]);
+  }, [runEnded, savedResult, mode, levelId, level, levelStatus, recordJourney, toast, day]);
 
   const onDrop = useCallback((x: number) => {
     unlockAudio(); // a drop is a user gesture, so the browser lets sound start here
@@ -206,7 +221,8 @@ export function GameScreen(props: GameScreenProps) {
         // the game rather than the host's root
         url:
           typeof location !== 'undefined'
-            ? `${location.host}${import.meta.env.BASE_URL}`.replace(/\/+$/, '')
+            ? `${location.host}${import.meta.env.BASE_URL}`.replace(/\/+$/, '') +
+              (day ? '/?play=daily' : '')
             : undefined,
       });
       if (outcome.method === 'download') setCardBlob(outcome.blob);
@@ -221,7 +237,7 @@ export function GameScreen(props: GameScreenProps) {
 
   // The whole screen takes the land's colours, so the space around the letterboxed board
   // reads as part of the scene (the reference fills its screen with one warm backdrop).
-  const landId = level?.land ?? DEFAULT_LAND;
+  const landId = level?.land ?? (day ? dailyLand(day) : DEFAULT_LAND);
   const palette = LAND_PALETTES[landId] ?? LAND_PALETTES[DEFAULT_LAND];
   const sky = level && !landRestoredNow ? palette.dim : palette;
   return (
@@ -244,6 +260,16 @@ export function GameScreen(props: GameScreenProps) {
           </svg>
         </button>
       </HUDTop>
+      {day && (
+        <div
+          className="flex items-center gap-2 px-4 pb-1 text-xs font-semibold"
+          data-testid="daily-strip"
+        >
+          <span className="rounded-full bg-white/85 px-3 py-1 text-ink-soft shadow-sm">
+            ✦ Daily Glow · {dayLabel(day)} · {landDef(landId).name}
+          </span>
+        </div>
+      )}
       {level && levelStatus && (
         <div
           className="flex flex-wrap items-center gap-2 px-4 pb-1 text-xs font-semibold"
@@ -284,7 +310,7 @@ export function GameScreen(props: GameScreenProps) {
             quality={simpleGraphics ? 'simple' : 'high'}
             reduceMotion={reduceMotion}
             showTierNumbers={showTierNumbers}
-            land={level?.land}
+            land={level?.land ?? (day ? landId : undefined)}
             restored={level ? landRestoredNow : true}
             visual={visualTuning}
             artStyle={artStyle}
@@ -333,6 +359,7 @@ export function GameScreen(props: GameScreenProps) {
             level ? (won ? (nextLevel ? 'Next level' : 'Back to map') : 'Try again') : 'Play again'
           }
           onPrimary={() => {
+            if (day) return navigate({ name: 'daily', day, runKey: Date.now() });
             if (!level)
               return navigate({ name: 'classic', seed: newRunSeed(), runKey: Date.now() });
             if (won && nextLevel)
@@ -355,6 +382,13 @@ export function GameScreen(props: GameScreenProps) {
               {levelStatus.failReason === 'time' && 'Out of time. The light will wait for you.'}
               {levelStatus.failReason === 'board' &&
                 'The pile grew too tall. Try spreading the motes out.'}
+            </p>
+          )}
+          {day && dailyStats && (
+            <p className="text-sm text-ink-soft" data-testid="daily-summary">
+              Today's best {Math.max(dailyStats.todayBest, score)} · played on{' '}
+              {dailyStats.daysPlayed} {dailyStats.daysPlayed === 1 ? 'day' : 'days'}. Everyone
+              playing today gets these same motes; a new glow arrives at midnight.
             </p>
           )}
           {level && won && landRestoredNow && (

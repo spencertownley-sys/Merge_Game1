@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { HomeScreen } from './components/HomeScreen';
 import { anyLevelById } from './journey/remixes';
+import { localDayKey } from './daily/dailyGlow';
 import { LAND_STORIES } from './journey/stories';
 import { SettingsPanel } from './components/SettingsPanel';
 import { ToastHost } from './components/Toast';
@@ -54,6 +55,8 @@ function Router({ debugSim, tuningPanel }: { debugSim?: SimLevelConfig; tuningPa
   switch (screen.name) {
     case 'home':
       return <HomeScreen />;
+    case 'daily':
+      return <GameScreen key={screen.runKey} mode="daily" day={screen.day} debugSim={debugSim} />;
     case 'classic':
       return (
         <GameScreen
@@ -121,6 +124,9 @@ export default function App() {
     const params = new URLSearchParams(location.search);
     const story = params.get('story');
     if (params.get('admin') === '1') navigate({ name: 'admin' });
+    // ?play=daily opens today's Daily Glow (the link a Daily Glow share card points to).
+    else if (params.get('play') === 'daily')
+      navigate({ name: 'daily', day: localDayKey(), runKey: Date.now() });
     else if (story === '1') navigate({ name: 'journey', story: true });
     else if (story === 'finale') navigate({ name: 'journey', story: 'finale' });
     else if (story === 'starlight') {

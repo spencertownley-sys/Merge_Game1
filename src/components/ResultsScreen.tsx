@@ -8,7 +8,7 @@ import type { Stars } from '../types';
 import { moteArtUrl } from '../render/assetUrls';
 
 export interface ResultsScreenProps {
-  mode: 'classic' | 'journey';
+  mode: 'classic' | 'journey' | 'daily';
   score: number;
   bestScore: number;
   topTier: number;
@@ -44,9 +44,13 @@ export function ResultsScreen(p: ResultsScreenProps) {
       ? p.passed
         ? 'Light restored!'
         : 'Not quite yet'
-      : p.isNewBest
-        ? 'New best!'
-        : 'Run over';
+      : p.mode === 'daily'
+        ? p.isNewBest
+          ? "Today's best glow!"
+          : 'Daily Glow done'
+        : p.isNewBest
+          ? 'New best!'
+          : 'Run over';
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]">
       <div

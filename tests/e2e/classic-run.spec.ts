@@ -63,3 +63,43 @@ test('a full Classic run reaches the results screen with no console errors', asy
   await expect(page.getByTestId('results-title')).toBeHidden();
   await expect(page.locator('canvas').first()).toBeVisible();
 });
+
+test('a Daily Glow run counts toward today and the days played', async ({ page }) => {
+  test.setTimeout(150_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  // ?debug=fill (all tier-5 drops) overflows the box quickly, as in the Classic smoke test.
+  await page.goto('/?debug=fill');
+  await expect(page.getByTestId('play-daily')).toContainText('new today');
+  await expect(page.getByTestId('days-played')).toHaveCount(0);
+  await page.getByTestId('play-daily').click();
+  await expect(page.getByTestId('daily-strip')).toContainText('Daily Glow');
+  const canvas = page.locator('canvas').first();
+  await expect(page.getByTestId('warming-up')).toBeHidden({ timeout: 30_000 });
+  const box = (await canvas.boundingBox())!;
+  const x = box.x + box.width * 0.5;
+  const y = box.y + box.height * 0.5;
+  const deadline = Date.now() + 130_000;
+  while (Date.now() < deadline) {
+    const st = await page.evaluate(() => {
+      const g = window.__smoosh!.game.getState();
+      return { over: g.gameOver, canDrop: g.canDrop };
+    });
+    if (st.over) break;
+    if (!st.canDrop) {
+      await page.waitForTimeout(40);
+      continue;
+    }
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 2, y);
+    await page.mouse.up();
+    await page.waitForTimeout(60);
+  }
+  await expect(page.getByTestId('results-title')).toHaveText("Today's best glow!");
+  await expect(page.getByTestId('daily-summary')).toContainText('played on 1 day');
+  expect(errors, errors.join('\n')).toEqual([]);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByTestId('play-daily')).toContainText("today's best");
+  await expect(page.getByTestId('days-played')).toContainText('1 day');
+});
