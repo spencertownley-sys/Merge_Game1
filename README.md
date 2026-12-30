@@ -57,6 +57,10 @@ Steps 1-8 of the `CLAUDE.md` build plan are implemented:
   (fog, a narrowed box or a gale) for a new set of stars, on a ✦ Starlight side of the map, a scrolling
   land map with painted backdrops that regain colour when a land is restored, and a level
   intro card. See `JOURNEY_PLAN.md` for the remaining lands.
+- **Daily Glow** — one run a day from a seed made from the player's local date, so everyone
+  playing on the same day gets the same motes in the same order, in a different land each day.
+  It keeps today's best and a gentle count of the days played (never a streak to lose), all on
+  the device. `?play=daily` opens today's run; a Daily Glow share card links there.
 - **Share card** — 1080×1350 canvas PNG via the Web Share API with a download fallback.
 - **Settings & PWA** — sound/music/haptics-placeholder/reduce-motion/simple-graphics/tier
   numbers, persisted in IndexedDB; installable with an offline service worker.

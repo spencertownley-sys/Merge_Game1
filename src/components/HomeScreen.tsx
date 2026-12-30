@@ -3,7 +3,9 @@
 
 import { useEffect, useState } from 'react';
 import { BRAND_NAME } from '../config/brand';
-import { runRepository } from '../persistence/RunRepository';
+import { runRepository, type DailyStats } from '../persistence/RunRepository';
+import { dailyLand, dayLabel, dayNumber, localDayKey } from '../daily/dailyGlow';
+import { landDef } from '../journey/lands';
 import { newRunSeed, useUi } from '../store/uiStore';
 import { TierChip } from './HUD';
 
@@ -11,6 +13,9 @@ export function HomeScreen() {
   const navigate = useUi((s) => s.navigate);
   const [best, setBest] = useState<number | null>(null);
   const [titleTaps, setTitleTaps] = useState(0);
+  // Today's Daily Glow, fixed for as long as this screen is open.
+  const [today] = useState(() => localDayKey());
+  const [daily, setDaily] = useState<DailyStats | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -18,10 +23,14 @@ export function HomeScreen() {
       .getBestScore('classic')
       .then((b) => live && setBest(b))
       .catch(() => live && setBest(0));
+    runRepository
+      .getDailyStats(dayNumber(today))
+      .then((d) => live && setDaily(d))
+      .catch(() => live && setDaily({ todayBest: 0, todayRuns: 0, daysPlayed: 0 }));
     return () => {
       live = false;
     };
-  }, []);
+  }, [today]);
 
   return (
     <div className="flex h-full flex-col items-center justify-between px-6 py-8">
@@ -76,11 +85,29 @@ export function HomeScreen() {
         </button>
         <button
           type="button"
+          className="btn-secondary w-full flex-col gap-0 py-2"
+          onClick={() => navigate({ name: 'daily', day: today, runKey: Date.now() })}
+          data-testid="play-daily"
+        >
+          <span>✦ Daily Glow</span>
+          <span className="font-body text-xs font-semibold text-ink-soft">
+            {dayLabel(today)} · {landDef(dailyLand(today)).name}
+            {daily && (daily.todayRuns > 0 ? ` · today's best ${daily.todayBest}` : ' · new today')}
+          </span>
+        </button>
+        <button
+          type="button"
           className="btn-secondary w-full"
           onClick={() => navigate({ name: 'journey' })}
         >
           Journey
         </button>
+        {daily && daily.daysPlayed > 0 && (
+          <p className="text-center text-xs text-ink-soft" data-testid="days-played">
+            You've played the Daily Glow on {daily.daysPlayed}{' '}
+            {daily.daysPlayed === 1 ? 'day' : 'days'}.
+          </p>
+        )}
         <button
           type="button"
           className="btn-ghost w-full"

@@ -1,7 +1,9 @@
 // Shared domain types — the shapes in API_DESIGN.md §2.5 and the LevelDef schema from
 // GAME_DESIGN_MERGE_TIERS.md §10.4. SkinSet/Photo types are added in Phase 1.5, not here.
 
-export type GameMode = 'classic' | 'journey';
+/** `daily` is the Daily Glow (daily/dailyGlow.ts); its runs are stored with the day number as
+ *  their levelId. */
+export type GameMode = 'classic' | 'journey' | 'daily';
 
 /** One merge, as recorded in a run's mergeLog (API_DESIGN.md §2.5). `tier` is the NEW tier
  *  produced by the merge (or APEX_TIER for an apex merge, where no result ball exists and

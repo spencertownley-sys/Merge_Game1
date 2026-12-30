@@ -6,6 +6,8 @@ import type { LandId } from '../types';
 export type Screen =
   | { name: 'home' }
   | { name: 'classic'; seed: number; runKey: number }
+  /** The Daily Glow for `day` (YYYY-MM-DD), fixed when the run starts so midnight can't move it. */
+  | { name: 'daily'; day: string; runKey: number }
   /** `story` opens the map with a story playing: `true` for the opening (?story=1), a land's
    *  id for its arrival story (?story=<land id>), 'finale' (?story=finale), or 'starlight' for
    *  the post-game's intro (?story=starlight). */

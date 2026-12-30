@@ -15,7 +15,7 @@ export const SHARE_CARD_HEIGHT = 1350;
 
 export interface ShareCardInput {
   score: number;
-  mode: 'classic' | 'journey';
+  mode: 'classic' | 'journey' | 'daily';
   topTier: number;
   mergeLog: MergeEvent[];
   date?: Date;
@@ -200,7 +200,7 @@ export function renderShareCard(
   ctx.font = '600 34px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
-    `${input.mode === 'journey' ? 'Journey' : 'Classic'} · ${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`,
+    `${{ journey: 'Journey', classic: 'Classic', daily: 'Daily Glow' }[input.mode]} · ${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`,
     W / 2,
     140,
   );

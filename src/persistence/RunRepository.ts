@@ -13,9 +13,17 @@ export interface SaveRunInput {
   weights?: Record<string, number>;
 }
 
+/** Daily Glow totals: the given day's best and runs, and how many different days were played. */
+export interface DailyStats {
+  todayBest: number;
+  todayRuns: number;
+  daysPlayed: number;
+}
+
 export interface RunRepository {
   saveRun(run: SaveRunInput): Promise<Run>;
   getBestScore(mode: GameMode, levelId?: number): Promise<number>;
+  getDailyStats(day: number): Promise<DailyStats>;
   listRecentRuns(limit?: number): Promise<Run[]>;
 }
 
@@ -46,6 +54,23 @@ export const runRepository: RunRepository = {
       if (r.score > best) best = r.score;
     }
     return best;
+  },
+
+  async getDailyStats(day) {
+    const db = await getDB();
+    const runs = await db.getAllFromIndex('runs', 'byMode', 'daily');
+    const days = new Set<number>();
+    let todayBest = 0;
+    let todayRuns = 0;
+    for (const r of runs) {
+      if (r.levelId === null) continue;
+      days.add(r.levelId);
+      if (r.levelId === day) {
+        todayRuns++;
+        if (r.score > todayBest) todayBest = r.score;
+      }
+    }
+    return { todayBest, todayRuns, daysPlayed: days.size };
   },
 
   async listRecentRuns(limit = 20) {
