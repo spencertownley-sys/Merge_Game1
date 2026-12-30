@@ -44,6 +44,7 @@ export function useSettingsHydration(): void {
         'showTierNumbers',
         'introSeen',
         'landStoriesSeen',
+        'finaleSeen',
       ];
       for (const k of keys) {
         if (state[k] !== prev[k]) {

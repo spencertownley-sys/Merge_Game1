@@ -17,13 +17,15 @@ const LANDS_WITH_LEVELS = [
   'frostglass-tundra',
   'neonoko-city',
   'starlit-harbor',
+  'sunreach-spire',
+  'skylight-sanctuary',
 ];
 
 /** Precached on install, so after the first visit the whole game plays offline (CLAUDE.md
  *  Step 10): the app shell (all code, styles, the page, the favicon) and every picture the game
  *  draws: the motes, every land's backdrop (the Journey map shows them all), the frame of every
- *  land that has levels, and every story panel. Left out: the install icons, which the browser
- *  fetches itself when installing, and the frames of lands that have no levels yet. */
+ *  land that has levels (all thirteen now), and every story panel, the finale's included. Left
+ *  out: the install icons, which the browser fetches itself when installing. */
 export const PRECACHE_GLOBS: string[] = [
   '**/*.{js,css,html,svg,wasm,woff2}',
   'favicon.png',

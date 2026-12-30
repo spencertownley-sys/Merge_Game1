@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showTierNumbers: false,
   introSeen: false,
   landStoriesSeen: [],
+  finaleSeen: false,
 };
 
 interface SettingsState extends Settings {

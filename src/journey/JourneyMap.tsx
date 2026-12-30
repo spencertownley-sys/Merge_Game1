@@ -18,7 +18,7 @@ import type { LandId, LevelDef } from '../types';
 import { landBackdropUrl } from '../render/assetUrls';
 import { useSettings } from '../store/settingsStore';
 import { IntroCutscene } from './IntroCutscene';
-import { LAND_STORIES } from './stories';
+import { FINALE_STORY, LAND_STORIES } from './stories';
 
 function StarsSmall({ stars }: { stars: number }) {
   return (
@@ -33,9 +33,9 @@ function StarsSmall({ stars }: { stars: number }) {
 }
 
 export interface JourneyMapProps {
-  /** Open with a story playing, seen or not: `true` for the opening, or a land's id for that
-   *  land's arrival story (the ?story= share link). */
-  playStory?: true | LandId;
+  /** Open with a story playing, seen or not: `true` for the opening, a land's id for that
+   *  land's arrival story, or 'finale' for the ending (the ?story= share link). */
+  playStory?: true | LandId | 'finale';
 }
 
 /** Removes ?story= so a reload after a story lands on the map, not the story again. */
@@ -58,10 +58,19 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
   const [replaying, setReplaying] = useState(playStory === true);
   // A land's arrival story, then (when it was opened by tapping a level) that level's card.
   const [landStory, setLandStory] = useState<{ land: LandId; then?: LevelDef } | null>(
-    playStory && playStory !== true ? { land: playStory } : null,
+    playStory && playStory !== true && playStory !== 'finale' ? { land: playStory } : null,
   );
+  // The finale plays by itself once the last level is won; the Sanctuary card replays it.
+  const finaleSeen = useSettings((s) => s.finaleSeen);
+  const [replayingFinale, setReplayingFinale] = useState(playStory === 'finale');
+  const lastLevel = LEVELS[LEVELS.length - 1]!;
+  const journeyComplete = (progress[lastLevel.id]?.stars ?? 0) >= 1;
   // The story plays by itself on the first visit only; the map button replays it.
   const showStory = replaying || (settingsReady && !introSeen);
+  const showFinale =
+    !showStory &&
+    !landStory &&
+    (replayingFinale || (settingsReady && loaded && journeyComplete && !finaleSeen));
 
   useEffect(() => {
     if (!loaded) void load();
@@ -164,6 +173,16 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
                               ▶ Story
                             </button>
                           )}
+                        {land.id === lastLevel.land && journeyComplete && (
+                          <button
+                            type="button"
+                            className="btn min-h-11 bg-white/70 px-3 py-1 text-sm text-ink-soft hover:bg-white"
+                            onClick={() => setReplayingFinale(true)}
+                            data-testid="watch-finale"
+                          >
+                            ▶ Finale
+                          </button>
+                        )}
                       </span>
                     </div>
                     <p className="text-xs text-ink-soft">{restored ? land.restored : land.blurb}</p>
@@ -227,6 +246,20 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
             if (!landStoriesSeen.includes(land))
               setSetting('landStoriesSeen', [...landStoriesSeen, land]);
             if (then) setIntro(then);
+          }}
+        />
+      )}
+      {showFinale && (
+        <IntroCutscene
+          key="finale"
+          reduceMotion={reduceMotion}
+          panels={FINALE_STORY.panels}
+          finishLabel={FINALE_STORY.finishLabel}
+          label="The Skylight shines again"
+          onDone={() => {
+            setReplayingFinale(false);
+            clearStoryParam();
+            if (!finaleSeen) setSetting('finaleSeen', true);
           }}
         />
       )}

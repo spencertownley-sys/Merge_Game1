@@ -10,7 +10,7 @@ merge into bigger, brighter tiers, restoring color to a series of story "lands" 
 and desktops, and you can install it to your home screen ("Add to Home Screen" / "Install app")
 to play offline. **[Watch the story](https://spencertownley-sys.github.io/Merge_Game1/?story=1)**
 opens straight into the Journey's painted intro; `?story=<land id>` (for example
-`?story=frostglass-tundra`) plays that land's arrival story.
+`?story=frostglass-tundra`) plays that land's arrival story, and `?story=finale` the ending.
 
 - **How to play:** drag along the top of the glass box to aim, then let go to drop the waiting
   mote. Two matching motes that touch merge into the next, brighter tier. Chain merges for combos.
@@ -47,11 +47,12 @@ Steps 1-8 of the `CLAUDE.md` build plan are implemented:
   Higgsfield and stored in `public/assets/` (`src/render/assetUrls.ts`). The older
   code-drawn styles stay available as alternates on the Admin screen.
 - **Classic mode** — drag/release input with a ghost guide, HUD, pause, results, best score.
-- **Journey mode** — 34 levels across the first eleven lands, Sunmeadow Hollow through
-  Starlit Harbor (rock / ice / wind / fog / glass pillars and narrowed boxes / combo goals,
-  drop and time limits, stars), a six-panel intro story with Wick on the first visit
-  (replayable from the map), short painted arrival stories for lands 6–11 that explain what's
-  new and move the mystery along, a scrolling
+- **Journey mode** — the whole story: 41 levels across all thirteen lands, Sunmeadow Hollow
+  through the Skylight Sanctuary (rock / ice / wind / fog / glass pillars and narrowed boxes /
+  combo goals / frozen Skylight fragments, drop and time limits, stars), a six-panel intro story
+  with Wick on the first visit (replayable from the map), short painted arrival stories for lands
+  6–13 that explain what's new and solve the mystery, and a finale and epilogue after the last
+  level, a scrolling
   land map with painted backdrops that regain colour when a land is restored, and a level
   intro card. See `JOURNEY_PLAN.md` for the remaining lands.
 - **Share card** — 1080×1350 canvas PNG via the Web Share API with a download fallback.

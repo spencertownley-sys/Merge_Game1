@@ -87,3 +87,19 @@ test("a land story link plays that land's arrival story with Wick", async ({ pag
   await expect(page.getByTestId('journey-map')).toBeVisible();
   expect(new URL(page.url()).searchParams.has('story')).toBe(false);
 });
+
+test('the ?story=finale link plays the ending and returns to the map', async ({ page }) => {
+  await page.goto('/?story=finale');
+  // A first-time visitor sees the opening first; skipping it moves on to the finale.
+  await page.getByTestId('intro-skip').click();
+  await expect(page.getByTestId('intro-cutscene')).toBeVisible();
+  await expect(page.getByTestId('intro-text')).toContainText('Skylight shines again');
+  await page.getByTestId('intro-next').click();
+  await page.getByTestId('intro-next').click();
+  await expect(page.getByTestId('intro-next')).toHaveAttribute('aria-label', 'The end');
+  await page.getByTestId('intro-next').click();
+  await expect(page.getByTestId('intro-cutscene')).toBeHidden();
+  await expect(page.getByTestId('journey-map')).toBeVisible();
+  // Not won yet, so the map does not offer the finale on its own.
+  await expect(page.getByTestId('watch-finale')).toHaveCount(0);
+});

@@ -116,12 +116,13 @@ export default function App() {
   }, [hydrateTuning]);
   // ?admin=1 opens the admin back end directly (it is also reachable from Home). ?story=1 is
   // a shareable link straight into the Journey intro story; ?story=<land id> plays that
-  // land's arrival story.
+  // land's arrival story, and ?story=finale the ending.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const story = params.get('story');
     if (params.get('admin') === '1') navigate({ name: 'admin' });
     else if (story === '1') navigate({ name: 'journey', story: true });
+    else if (story === 'finale') navigate({ name: 'journey', story: 'finale' });
     else if (story && story in LAND_STORIES) navigate({ name: 'journey', story: story as LandId });
   }, [navigate]);
   const [debug] = useState(() =>

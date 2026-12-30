@@ -1,4 +1,4 @@
-// Journey levels for the first eleven lands, authored from the §10.5 design-intent table and
+// Journey levels for all thirteen lands, authored from the §10.5 design-intent table and
 // mapped onto the story beats in ART_AND_STORY_DIRECTION.md §4.3. Further lands are content
 // to add over time — nothing here caps the count. Seeds are fixed per level so a level plays
 // the same drop sequence every attempt (fair retries).
@@ -485,6 +485,117 @@ const starlit: LevelDef[] = [
   },
 ];
 
+// Wave 3, part 2: lands 12 and 13 (Act IV, "The Climb"), the end of the Journey. Sunreach Spire
+// mixes everything learned so far; the Sanctuary ends with frozen Skylight fragments
+// (JOURNEY_PLAN.md §2.3): ice obstacles of tier 8-11 that thaw when a merge touches them and
+// then merge with each other. The finale is two phases: reunite the fragments (the apex
+// merge), then fill the freed sky with light. Balanced 2026-12-30 with the simulated player over
+// 40 attempts each: The First Stair ~88%, Narrow Landing ~78%, Racing the Sunrise ~70% at one
+// drop a second, The Top Room ~50%, Gathering ~97%, Fragments ~75%, The Skylight ~57%.
+const sunreach: LevelDef[] = [
+  {
+    id: 35,
+    land: 'sunreach-spire',
+    name: 'The First Stair',
+    seed: 2235,
+    previewCount: 0,
+    goals: [{ type: 'reachTier', tier: 8 }],
+    dropLimit: 80,
+    hazards: { wind: { everySec: 6, durationSec: 2.5, force: 8 } },
+    stars: starsForDropBudget(80),
+    flavor:
+      'Fog curls up the stairs and the wind whistles past. Everything at once now: make a Cloud Balloon.',
+  },
+  {
+    id: 36,
+    land: 'sunreach-spire',
+    name: 'Narrow Landing',
+    seed: 2236,
+    goals: [{ type: 'clearObstacle', obstacle: 'ice', count: 5 }],
+    dropLimit: 18,
+    walls: [
+      { x: 0, y: 0, width: 40, height: 520 },
+      { x: 360, y: 0, width: 40, height: 520 },
+    ],
+    obstacles: [
+      { type: 'ice', x: 80, y: 495, tier: 2 },
+      { type: 'ice', x: 140, y: 495, tier: 3 },
+      { type: 'ice', x: 200, y: 495, tier: 2 },
+      { type: 'ice', x: 260, y: 495, tier: 3 },
+      { type: 'ice', x: 320, y: 495, tier: 2 },
+    ],
+    stars: starsForDropBudget(18),
+    flavor: 'A narrow landing, five frozen motes, and not many drops. Thaw them all.',
+  },
+  {
+    id: 37,
+    land: 'sunreach-spire',
+    name: 'Racing the Sunrise',
+    seed: 2237,
+    goals: [{ type: 'reachTier', tier: 8 }],
+    timeLimitSec: 95,
+    stars: starsForTimeBudget(95),
+    flavor: 'The sun is rising outside the tower. Make a Cloud Balloon before it clears the sea.',
+  },
+  {
+    id: 38,
+    land: 'sunreach-spire',
+    name: 'The Top Room',
+    seed: 2238,
+    goals: [{ type: 'reachTier', tier: 9 }],
+    dropLimit: 175,
+    stars: starsForDropBudget(175),
+    flavor: "The door to the top room is sealed with light. Only a Moon Shard's glow will open it.",
+  },
+];
+
+const sanctuary: LevelDef[] = [
+  {
+    id: 39,
+    land: 'skylight-sanctuary',
+    name: 'Gathering',
+    seed: 2339,
+    goals: [{ type: 'reachTier', tier: 8 }],
+    stars: { two: { scoreAtLeast: 800 }, three: { scoreAtLeast: 1000 } },
+    flavor: 'No rush now. Gather your light calmly, all the way up to a Cloud Balloon.',
+  },
+  {
+    id: 40,
+    land: 'skylight-sanctuary',
+    name: 'Fragments',
+    seed: 2340,
+    goals: [{ type: 'reachTier', tier: 10 }],
+    dropLimit: 120,
+    // Four frozen fragments of the Skylight: thawed in pairs they make two Moon Shards, and
+    // the two Moon Shards make a Sun Shard.
+    obstacles: [
+      { type: 'ice', x: 67, y: 453, tier: 8 },
+      { type: 'ice', x: 333, y: 453, tier: 8 },
+      { type: 'ice', x: 200, y: 440, tier: 8 },
+      { type: 'ice', x: 200, y: 305, tier: 8 },
+    ],
+    stars: { two: { dropsRemainingAtLeast: 60 }, three: { dropsRemainingAtLeast: 96 } },
+    flavor: 'Four frozen fragments of the Skylight. Thaw them, and let them find each other.',
+  },
+  {
+    id: 41,
+    land: 'skylight-sanctuary',
+    name: 'The Skylight',
+    seed: 2341,
+    goals: [{ type: 'apex' }, { type: 'score', score: 1600 }],
+    dropLimit: 150,
+    // Small motes only: the fragments fill most of the box, and big drops would overflow it.
+    spawnBag: [8, 6, 4, 2, 0],
+    obstacles: [
+      { type: 'ice', x: 109, y: 428, tier: 10 },
+      { type: 'ice', x: 291, y: 428, tier: 10 },
+      { type: 'ice', x: 200, y: 252, tier: 11 },
+    ],
+    stars: { two: { dropsRemainingAtLeast: 10 }, three: { dropsRemainingAtLeast: 25 } },
+    flavor: 'The last pieces of the Skylight. Bring them home, then fill the open sky with light.',
+  },
+];
+
 export const LEVELS: readonly LevelDef[] = [
   ...sunmeadow,
   ...driftmoor,
@@ -497,6 +608,8 @@ export const LEVELS: readonly LevelDef[] = [
   ...frostglass,
   ...neonoko,
   ...starlit,
+  ...sunreach,
+  ...sanctuary,
 ];
 
 export function levelById(id: number): LevelDef | undefined {

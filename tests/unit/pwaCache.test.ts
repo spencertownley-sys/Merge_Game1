@@ -5,7 +5,7 @@ import { HASHED_BUILD_FILE, PRECACHE_GLOBS } from '../../src/config/pwaCache';
 import { TIERS } from '../../src/config/tiers';
 import { LANDS } from '../../src/journey/lands';
 import { LEVELS } from '../../src/journey/levels';
-import { INTRO_PANELS, LAND_STORIES } from '../../src/journey/stories';
+import { FINALE_STORY, INTRO_PANELS, LAND_STORIES } from '../../src/journey/stories';
 import { landBackdropUrl, landFrameUrl, moteArtUrl, wickUrl } from '../../src/render/assetUrls';
 
 const publicDir = join(__dirname, '../../public');
@@ -28,6 +28,7 @@ const artTheGameLoads = (): string[] => {
     ...LEVELS.map((l) => landFrameUrl(l.land)),
     ...INTRO_PANELS.map((p) => p.image),
     ...Object.values(LAND_STORIES).flatMap((s) => s!.panels.map((p) => p.image)),
+    ...FINALE_STORY.panels.map((p) => p.image),
     wickUrl(),
   ]);
   return [...urls].map(strip).sort();
