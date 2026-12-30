@@ -102,7 +102,13 @@ export interface LevelDef {
   stars: { two: StarRule; three: StarRule };
   /** One line of story flavor shown on the level intro (ART_AND_STORY_DIRECTION.md §4). */
   flavor?: string;
+  /** Set on Starlight remixes (journey/remixes.ts): which Journey level this replays, and how. */
+  remix?: { of: number; twist: RemixTwist };
 }
+
+/** A Starlight remix's twist (JOURNEY_PLAN.md player journey §7): fog everywhere, a narrowed
+ *  box, or a gale. */
+export type RemixTwist = 'fog' | 'narrow' | 'gale';
 
 export type Stars = 0 | 1 | 2 | 3;
 
@@ -127,6 +133,8 @@ export interface Settings {
   landStoriesSeen: LandId[];
   /** The finale (journey/stories.ts FINALE_STORY) has played once. */
   finaleSeen: boolean;
+  /** The Starlight remixes' intro (journey/stories.ts STARLIGHT_STORY) has played once. */
+  starlightIntroSeen: boolean;
 }
 
 export type SettingKey = keyof Settings;

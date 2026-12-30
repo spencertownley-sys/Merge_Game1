@@ -103,3 +103,40 @@ test('the ?story=finale link plays the ending and returns to the map', async ({ 
   // Not won yet, so the map does not offer the finale on its own.
   await expect(page.getByTestId('watch-finale')).toHaveCount(0);
 });
+
+test('Starlight remixes stay locked until the Journey is finished, then open with their story', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Journey' }).click();
+  await page.getByTestId('intro-skip').click();
+  await page.getByTestId('view-starlight').click();
+  await expect(page.getByTestId('starlight-locked')).toBeVisible();
+  await expect(page.getByTestId('level-1001')).toHaveCount(0);
+
+  // Finish the Journey (as saved progress) and come back.
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('merge-game');
+      open.onsuccess = () => {
+        const tx = open.result.transaction(['journeyProgress', 'settings'], 'readwrite');
+        for (let id = 1; id <= 41; id++)
+          tx.objectStore('journeyProgress').put({ levelId: id, stars: 1, bestScore: 1 });
+        tx.objectStore('settings').put({ key: 'finaleSeen', value: true });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      };
+      open.onerror = () => reject(open.error);
+    });
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Journey' }).click();
+  await page.getByTestId('view-starlight').click();
+  await expect(page.getByTestId('intro-text')).toContainText('starlight');
+  await page.getByTestId('intro-skip').click();
+  await expect(page.getByTestId('twist-sunmeadow-hollow')).toContainText('Fog');
+  await expect(page.getByTestId('level-1002')).toBeDisabled();
+  await page.getByTestId('level-1001').click();
+  await expect(page.getByRole('dialog')).toContainText('Starlight Fog');
+  await expect(page.getByRole('dialog')).toContainText('✦1. First Light');
+});

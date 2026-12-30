@@ -37,6 +37,11 @@ export function finalePanelUrl(n: number): string {
   return `${base()}assets/story/finale-${n}.webp`;
 }
 
+/** The Starlight remixes' intro panels: public/assets/story/starlight-N.webp. */
+export function starlightPanelUrl(n: number): string {
+  return `${base()}assets/story/starlight-${n}.webp`;
+}
+
 export function wickUrl(): string {
   return `${base()}assets/story/wick.webp`;
 }

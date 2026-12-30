@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { HomeScreen } from './components/HomeScreen';
-import { levelById } from './journey/levels';
+import { anyLevelById } from './journey/remixes';
 import { LAND_STORIES } from './journey/stories';
 import { SettingsPanel } from './components/SettingsPanel';
 import { ToastHost } from './components/Toast';
@@ -67,7 +67,7 @@ function Router({ debugSim, tuningPanel }: { debugSim?: SimLevelConfig; tuningPa
     case 'journey':
       return <JourneyMap playStory={screen.story} />;
     case 'level': {
-      const level = levelById(screen.levelId);
+      const level = anyLevelById(screen.levelId);
       if (!level) return <JourneyMap />;
       return <GameScreen key={screen.runKey} mode="journey" level={level} />;
     }
@@ -123,7 +123,11 @@ export default function App() {
     if (params.get('admin') === '1') navigate({ name: 'admin' });
     else if (story === '1') navigate({ name: 'journey', story: true });
     else if (story === 'finale') navigate({ name: 'journey', story: 'finale' });
-    else if (story && story in LAND_STORIES) navigate({ name: 'journey', story: story as LandId });
+    else if (story === 'starlight') {
+      useUi.getState().setJourneyView('starlight');
+      navigate({ name: 'journey', story: 'starlight' });
+    } else if (story && story in LAND_STORIES)
+      navigate({ name: 'journey', story: story as LandId });
   }, [navigate]);
   const [debug] = useState(() =>
     DEBUG_HOOKS ? new URLSearchParams(location.search).get('debug') : null,

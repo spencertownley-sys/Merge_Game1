@@ -5,7 +5,12 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { IntroCutscene } from '../../src/journey/IntroCutscene';
-import { FINALE_STORY, INTRO_PANELS, LAND_STORIES } from '../../src/journey/stories';
+import {
+  FINALE_STORY,
+  INTRO_PANELS,
+  LAND_STORIES,
+  STARLIGHT_STORY,
+} from '../../src/journey/stories';
 import { levelsForLand } from '../../src/journey/levels';
 import { DEFAULT_SETTINGS } from '../../src/store/settingsStore';
 
@@ -128,6 +133,8 @@ describe('land arrival stories', () => {
 describe('finale', () => {
   it('ends with Wick and has painted art on disk for every panel', () => {
     expect(FINALE_STORY.panels.length).toBeGreaterThanOrEqual(3);
+    for (const p of STARLIGHT_STORY.panels)
+      expect(existsSync(p.image.replace(/^.*assets\//, 'public/assets/')), p.image).toBe(true);
     expect(FINALE_STORY.panels.at(-1)?.speaker).toBe('wick');
     for (const p of FINALE_STORY.panels) {
       const file = p.image.replace(/^.*assets\//, 'public/assets/');

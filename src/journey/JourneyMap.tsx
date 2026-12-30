@@ -18,7 +18,15 @@ import type { LandId, LevelDef } from '../types';
 import { landBackdropUrl } from '../render/assetUrls';
 import { useSettings } from '../store/settingsStore';
 import { IntroCutscene } from './IntroCutscene';
-import { FINALE_STORY, LAND_STORIES } from './stories';
+import { FINALE_STORY, LAND_STORIES, STARLIGHT_STORY } from './stories';
+import {
+  LAND_TWISTS,
+  REMIX_LEVELS,
+  TWISTS,
+  isRemixUnlocked,
+  levelNumberLabel,
+  remixLevelsForLand,
+} from './remixes';
 
 function StarsSmall({ stars }: { stars: number }) {
   return (
@@ -35,7 +43,7 @@ function StarsSmall({ stars }: { stars: number }) {
 export interface JourneyMapProps {
   /** Open with a story playing, seen or not: `true` for the opening, a land's id for that
    *  land's arrival story, or 'finale' for the ending (the ?story= share link). */
-  playStory?: true | LandId | 'finale';
+  playStory?: true | LandId | 'finale' | 'starlight';
 }
 
 /** Removes ?story= so a reload after a story lands on the map, not the story again. */
@@ -58,7 +66,9 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
   const [replaying, setReplaying] = useState(playStory === true);
   // A land's arrival story, then (when it was opened by tapping a level) that level's card.
   const [landStory, setLandStory] = useState<{ land: LandId; then?: LevelDef } | null>(
-    playStory && playStory !== true && playStory !== 'finale' ? { land: playStory } : null,
+    playStory && playStory !== true && playStory !== 'finale' && playStory !== 'starlight'
+      ? { land: playStory }
+      : null,
   );
   // The finale plays by itself once the last level is won; the Sanctuary card replays it.
   const finaleSeen = useSettings((s) => s.finaleSeen);
@@ -76,15 +86,34 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
     if (!loaded) void load();
   }, [loaded, load]);
 
+  // The post-game Starlight remixes share the map: a switch at the top picks which side shows.
+  const view = useUi((s) => s.journeyView);
+  const setView = useUi((s) => s.setJourneyView);
+  const starlight = view === 'starlight';
+  const starlightIntroSeen = useSettings((s) => s.starlightIntroSeen);
+  const [replayingStarlight, setReplayingStarlight] = useState(playStory === 'starlight');
+  const showStarlightStory =
+    !showStory &&
+    !landStory &&
+    !showFinale &&
+    (replayingStarlight ||
+      (starlight && settingsReady && loaded && journeyComplete && !starlightIntroSeen));
+
   // A land with an arrival story tells it before the first level card the player opens there.
   const openLevel = (level: LevelDef) => {
-    if (LAND_STORIES[level.land] && !landStoriesSeen.includes(level.land))
+    if (level.remix) setIntro(level);
+    else if (LAND_STORIES[level.land] && !landStoriesSeen.includes(level.land))
       setLandStory({ land: level.land, then: level });
     else setIntro(level);
   };
 
-  const nextId = nextPlayableLevelId(progress);
-  const totalStars = LEVELS.reduce((sum, l) => sum + (progress[l.id]?.stars ?? 0), 0);
+  const nextId = starlight
+    ? (REMIX_LEVELS.find((l) => isRemixUnlocked(l, progress) && !progress[l.id]?.stars)?.id ?? null)
+    : nextPlayableLevelId(progress);
+  const totalStars = (starlight ? REMIX_LEVELS : LEVELS).reduce(
+    (sum, l) => sum + (progress[l.id]?.stars ?? 0),
+    0,
+  );
 
   return (
     <div className="relative flex h-full flex-col">
@@ -97,7 +126,7 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
         >
           ← Menu
         </button>
-        <h1 className="font-display text-2xl font-bold">Journey</h1>
+        <h1 className="font-display text-2xl font-bold">{starlight ? '✦ Starlight' : 'Journey'}</h1>
         <span
           className="text-sm font-semibold text-ink-soft"
           aria-label={`${totalStars} stars earned`}
@@ -105,20 +134,54 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
           ★ {totalStars}
         </span>
       </div>
+      <div
+        className="mx-4 mb-1 grid grid-cols-2 gap-1 rounded-full bg-ink/5 p-1"
+        role="tablist"
+        aria-label="Map"
+      >
+        {(['journey', 'starlight'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            data-testid={`view-${v}`}
+            className={`btn min-h-11 px-3 py-1 text-base ${
+              view === v ? 'bg-white text-ink shadow-sm' : 'bg-transparent text-ink-soft'
+            }`}
+          >
+            {v === 'journey' ? 'Journey' : `✦ Starlight${journeyComplete ? '' : ' 🔒'}`}
+          </button>
+        ))}
+      </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8" data-testid="journey-map">
-        <button
-          type="button"
-          className="btn-ghost mt-1 w-full text-base"
-          onClick={() => setReplaying(true)}
-          data-testid="watch-story"
-        >
-          ▶ Watch the story
-        </button>
+        {(!starlight || journeyComplete) && (
+          <button
+            type="button"
+            className="btn-ghost mt-1 w-full text-base"
+            onClick={() => (starlight ? setReplayingStarlight(true) : setReplaying(true))}
+            data-testid={starlight ? 'watch-starlight-story' : 'watch-story'}
+          >
+            {starlight ? '▶ Starlight story' : '▶ Watch the story'}
+          </button>
+        )}
         {!loaded && <div className="card mt-4 h-40 animate-pulse" aria-busy />}
+        {loaded && starlight && !journeyComplete && (
+          <div className="card mt-4 px-5 py-6 text-center" data-testid="starlight-locked">
+            <p className="font-display text-xl font-bold">✦ Starlight remixes</p>
+            <p className="mt-2 text-sm text-ink-soft">
+              Finish the Journey and every land opens again with a twist: fog everywhere, a narrowed
+              box, or a starlight gale.
+            </p>
+          </div>
+        )}
         {loaded &&
+          (!starlight || journeyComplete) &&
           LANDS.map((land, landIdx) => {
-            const levels = levelsForLand(land.id);
-            const restored = isLandRestored(land.id, progress);
+            const levels = starlight ? remixLevelsForLand(land.id) : levelsForLand(land.id);
+            // Every land is restored by the time the post-game opens.
+            const restored = starlight || isLandRestored(land.id, progress);
             const pal = LAND_PALETTES[land.id];
             const sky = restored
               ? [pal.skyTop, pal.skyBottom]
@@ -156,12 +219,22 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
                         {landIdx + 1}. {land.name}
                       </h2>
                       <span className="flex items-baseline gap-2">
-                        {restored && (
-                          <span className="text-xs font-bold text-ink-soft uppercase">
-                            Restored
+                        {starlight ? (
+                          <span
+                            className="rounded-full bg-white/80 px-2 py-0.5 text-xs font-bold text-ink-soft"
+                            data-testid={`twist-${land.id}`}
+                          >
+                            {TWISTS[LAND_TWISTS[land.id]].icon} {TWISTS[LAND_TWISTS[land.id]].label}
                           </span>
+                        ) : (
+                          restored && (
+                            <span className="text-xs font-bold text-ink-soft uppercase">
+                              Restored
+                            </span>
+                          )
                         )}
-                        {LAND_STORIES[land.id] &&
+                        {!starlight &&
+                          LAND_STORIES[land.id] &&
                           levels[0] &&
                           isLevelUnlocked(levels[0].id, progress) && (
                             <button
@@ -173,7 +246,7 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
                               ▶ Story
                             </button>
                           )}
-                        {land.id === lastLevel.land && journeyComplete && (
+                        {!starlight && land.id === lastLevel.land && journeyComplete && (
                           <button
                             type="button"
                             className="btn min-h-11 bg-white/70 px-3 py-1 text-sm text-ink-soft hover:bg-white"
@@ -194,7 +267,9 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
                       </span>
                     )}
                     {levels.map((level, i) => {
-                      const unlocked = isLevelUnlocked(level.id, progress);
+                      const unlocked = starlight
+                        ? isRemixUnlocked(level, progress)
+                        : isLevelUnlocked(level.id, progress);
                       const stars = progress[level.id]?.stars ?? 0;
                       const isNext = level.id === nextId;
                       return (
@@ -211,7 +286,7 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
                               : 'bg-ink/10 text-ink/40'
                           } ${i % 2 === 1 ? 'translate-y-2' : ''}`}
                         >
-                          <span>{unlocked ? level.id : '🔒'}</span>
+                          <span>{unlocked ? levelNumberLabel(level) : '🔒'}</span>
                           {unlocked && <StarsSmall stars={stars} />}
                         </button>
                       );
@@ -260,6 +335,20 @@ export function JourneyMap({ playStory }: JourneyMapProps) {
             setReplayingFinale(false);
             clearStoryParam();
             if (!finaleSeen) setSetting('finaleSeen', true);
+          }}
+        />
+      )}
+      {showStarlightStory && (
+        <IntroCutscene
+          key="starlight"
+          reduceMotion={reduceMotion}
+          panels={STARLIGHT_STORY.panels}
+          finishLabel={STARLIGHT_STORY.finishLabel}
+          label="Starlight remixes"
+          onDone={() => {
+            setReplayingStarlight(false);
+            clearStoryParam();
+            if (!starlightIntroSeen) setSetting('starlightIntroSeen', true);
           }}
         />
       )}

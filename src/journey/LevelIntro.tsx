@@ -5,6 +5,7 @@ import { landDef } from './lands';
 import { goalLabel } from './levelRuntime';
 import { tierName } from '../render/coreArt';
 import type { LevelDef, StarRule } from '../types';
+import { TWISTS, levelNumberLabel } from './remixes';
 
 function ruleText(rule: StarRule): string {
   const parts: string[] = [];
@@ -40,9 +41,12 @@ export function LevelIntro({ level, bestScore, onStart, onClose }: LevelIntroPro
         onClick={(e) => e.stopPropagation()}
       >
         <div>
-          <p className="text-xs font-bold tracking-wide text-ink-soft uppercase">{land.name}</p>
+          <p className="text-xs font-bold tracking-wide text-ink-soft uppercase">
+            {land.name}
+            {level.remix && ` · ✦ Starlight ${TWISTS[level.remix.twist].label}`}
+          </p>
           <h2 id="level-intro-title" className="font-display text-2xl font-bold">
-            {level.id}. {level.name}
+            {levelNumberLabel(level)}. {level.name}
           </h2>
         </div>
         {level.flavor && <p className="text-sm text-ink-soft italic">“{level.flavor}”</p>}
@@ -63,6 +67,12 @@ export function LevelIntro({ level, bestScore, onStart, onClose }: LevelIntroPro
           {rocks > 0 && <span className="rounded-full bg-ink/5 px-3 py-1">🪨 {rocks} rocks</span>}
           {ice > 0 && <span className="rounded-full bg-ink/5 px-3 py-1">🧊 {ice} frozen</span>}
           {level.hazards?.wind && <span className="rounded-full bg-ink/5 px-3 py-1">🌬 wind</span>}
+          {level.previewCount === 0 && (
+            <span className="rounded-full bg-ink/5 px-3 py-1">🌫 fog</span>
+          )}
+          {(level.walls?.length ?? 0) > 0 && (
+            <span className="rounded-full bg-ink/5 px-3 py-1">▯ glass walls</span>
+          )}
         </div>
         <div className="flex flex-col gap-0.5 text-xs text-ink-soft">
           <span>

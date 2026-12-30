@@ -12,7 +12,7 @@ import { newRunSeed, useUi } from '../store/uiStore';
 import { useJourney, isLandRestored } from '../store/journeyStore';
 import { runRepository } from '../persistence/RunRepository';
 import { LevelRuntime, toSimLevelConfig, type LevelStatus } from '../journey/levelRuntime';
-import { LEVELS } from '../journey/levels';
+import { anyLevelById, levelNumberLabel } from '../journey/remixes';
 import { tierName } from '../render/coreArt';
 import { EvolutionStrip, HUDTop } from './HUD';
 import { DEFAULT_LAND, LAND_PALETTES } from '../render/palette';
@@ -180,7 +180,9 @@ export function GameScreen(props: GameScreenProps) {
     setPaused(false);
   };
 
-  const nextLevel = level ? LEVELS.find((l) => l.id === level.id + 1) : undefined;
+  // Journey levels and Starlight remixes are each numbered in order, so the next one is id + 1
+  // (a remix's next is the next remix).
+  const nextLevel = level ? anyLevelById(level.id + 1) : undefined;
   const landRestoredNow = level ? isLandRestored(level.land, journeyProgress) : false;
   const [sharing, setSharing] = useState(false);
   const [cardBlob, setCardBlob] = useState<Blob | null>(null);
@@ -198,7 +200,7 @@ export function GameScreen(props: GameScreenProps) {
         land: land
           ? { id: land.id, name: land.name, line: landRestoredNow ? land.restored : land.blurb }
           : undefined,
-        levelName: level ? `${level.id}. ${level.name}` : undefined,
+        levelName: level ? `${levelNumberLabel(level)}. ${level.name}` : undefined,
         stars: level ? levelStatus?.stars : undefined,
         // host + base path, so a card shared from a sub-path deploy (GitHub Pages) leads back to
         // the game rather than the host's root
@@ -326,7 +328,7 @@ export function GameScreen(props: GameScreenProps) {
           isNewBest={savedResult.isNewBest}
           passed={level ? won : undefined}
           stars={level ? levelStatus?.stars : undefined}
-          levelName={level ? `${level.id}. ${level.name}` : undefined}
+          levelName={level ? `${levelNumberLabel(level)}. ${level.name}` : undefined}
           primaryLabel={
             level ? (won ? (nextLevel ? 'Next level' : 'Back to map') : 'Try again') : 'Play again'
           }

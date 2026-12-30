@@ -45,6 +45,7 @@ export function useSettingsHydration(): void {
         'introSeen',
         'landStoriesSeen',
         'finaleSeen',
+        'starlightIntroSeen',
       ];
       for (const k of keys) {
         if (state[k] !== prev[k]) {
