@@ -7,8 +7,9 @@ export type Screen =
   | { name: 'home' }
   | { name: 'classic'; seed: number; runKey: number }
   /** `story` opens the map with a story playing: `true` for the opening (?story=1), a land's
-   *  id for its arrival story (?story=<land id>), or 'finale' (?story=finale). */
-  | { name: 'journey'; story?: true | LandId | 'finale' }
+   *  id for its arrival story (?story=<land id>), 'finale' (?story=finale), or 'starlight' for
+   *  the post-game's intro (?story=starlight). */
+  | { name: 'journey'; story?: true | LandId | 'finale' | 'starlight' }
   | { name: 'level'; levelId: number; runKey: number }
   | { name: 'settings'; from: Screen }
   | { name: 'admin' };
@@ -19,8 +20,14 @@ export interface Toast {
   kind: 'info' | 'error';
 }
 
+/** Which side of the Journey map is showing: the story, or the post-game Starlight remixes.
+ *  Kept here so the map comes back to the same side after a level. */
+export type JourneyView = 'journey' | 'starlight';
+
 interface UiState {
   screen: Screen;
+  journeyView: JourneyView;
+  setJourneyView: (view: JourneyView) => void;
   toasts: Toast[];
   navigate: (screen: Screen) => void;
   toast: (message: string, kind?: Toast['kind']) => void;
@@ -31,6 +38,8 @@ let toastId = 0;
 
 export const useUi = create<UiState>((set) => ({
   screen: { name: 'home' },
+  journeyView: 'journey',
+  setJourneyView: (journeyView) => set({ journeyView }),
   toasts: [],
   navigate: (screen) => set({ screen }),
   toast: (message, kind = 'info') => {

@@ -10,7 +10,8 @@ merge into bigger, brighter tiers, restoring color to a series of story "lands" 
 and desktops, and you can install it to your home screen ("Add to Home Screen" / "Install app")
 to play offline. **[Watch the story](https://spencertownley-sys.github.io/Merge_Game1/?story=1)**
 opens straight into the Journey's painted intro; `?story=<land id>` (for example
-`?story=frostglass-tundra`) plays that land's arrival story, and `?story=finale` the ending.
+`?story=frostglass-tundra`) plays that land's arrival story, `?story=finale` the ending, and
+`?story=starlight` the post-game's intro.
 
 - **How to play:** drag along the top of the glass box to aim, then let go to drop the waiting
   mote. Two matching motes that touch merge into the next, brighter tier. Chain merges for combos.
@@ -52,7 +53,8 @@ Steps 1-8 of the `CLAUDE.md` build plan are implemented:
   combo goals / frozen Skylight fragments, drop and time limits, stars), a six-panel intro story
   with Wick on the first visit (replayable from the map), short painted arrival stories for lands
   6–13 that explain what's new and solve the mystery, and a finale and epilogue after the last
-  level, a scrolling
+  level. After the finale, **Starlight remixes** replay all 41 levels with each land's twist
+  (fog, a narrowed box or a gale) for a new set of stars, on a ✦ Starlight side of the map, a scrolling
   land map with painted backdrops that regain colour when a land is restored, and a level
   intro card. See `JOURNEY_PLAN.md` for the remaining lands.
 - **Share card** — 1080×1350 canvas PNG via the Web Share API with a download fallback.

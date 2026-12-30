@@ -2,7 +2,12 @@
 // later land can have a short arrival story that says what is new there and moves the Act II
 // mystery along (why did the Skylight crack?). Art is in public/assets/story/.
 
-import { finalePanelUrl, introPanelUrl, landStoryPanelUrl } from '../render/assetUrls';
+import {
+  finalePanelUrl,
+  introPanelUrl,
+  landStoryPanelUrl,
+  starlightPanelUrl,
+} from '../render/assetUrls';
 import type { LandId } from '../types';
 
 export interface StoryPanel {
@@ -218,6 +223,22 @@ export const FINALE_STORY: LandStory = {
       image: finalePanelUrl(3),
       speaker: 'wick',
       text: 'We did it, Keeper. The Skylight shares its light, and so do the lands. Come back any time: every level is still here, and so am I.',
+    },
+  ],
+};
+
+/** The post-game's intro: plays the first time the Starlight side of the map opens. */
+export const STARLIGHT_STORY: LandStory = {
+  finishLabel: 'See the lands again',
+  panels: [
+    {
+      image: starlightPanelUrl(1),
+      text: 'The Skylight shines by day now. And every night it leaves a little starlight drifting down over every land.',
+    },
+    {
+      image: starlightPanelUrl(2),
+      speaker: 'wick',
+      text: 'Want to see the lands again, with a twist? Fog everywhere, a narrowed box, or a starlight gale. Each land has its own, and every one has new stars to earn!',
     },
   ],
 };

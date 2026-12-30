@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: Settings = {
   introSeen: false,
   landStoriesSeen: [],
   finaleSeen: false,
+  starlightIntroSeen: false,
 };
 
 interface SettingsState extends Settings {
