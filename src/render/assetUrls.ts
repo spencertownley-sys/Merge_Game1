@@ -32,6 +32,11 @@ export function landStoryPanelUrl(land: LandId, n: number): string {
   return `${base()}assets/story/${land}-${n}.webp`;
 }
 
+/** The finale and epilogue panels: public/assets/story/finale-N.webp. */
+export function finalePanelUrl(n: number): string {
+  return `${base()}assets/story/finale-${n}.webp`;
+}
+
 export function wickUrl(): string {
   return `${base()}assets/story/wick.webp`;
 }

@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { IntroCutscene } from '../../src/journey/IntroCutscene';
-import { INTRO_PANELS, LAND_STORIES } from '../../src/journey/stories';
+import { FINALE_STORY, INTRO_PANELS, LAND_STORIES } from '../../src/journey/stories';
 import { levelsForLand } from '../../src/journey/levels';
 import { DEFAULT_SETTINGS } from '../../src/store/settingsStore';
 
@@ -109,7 +109,9 @@ describe('land arrival stories', () => {
       'frostglass-tundra',
       'mistvale-marsh',
       'neonoko-city',
+      'skylight-sanctuary',
       'starlit-harbor',
+      'sunreach-spire',
     ]);
     for (const [land, story] of Object.entries(LAND_STORIES)) {
       expect(story.panels.length, land).toBeGreaterThanOrEqual(2);
@@ -119,6 +121,17 @@ describe('land arrival stories', () => {
         expect(existsSync(file), file).toBe(true);
         expect(p.text.length).toBeGreaterThan(20);
       }
+    }
+  });
+});
+
+describe('finale', () => {
+  it('ends with Wick and has painted art on disk for every panel', () => {
+    expect(FINALE_STORY.panels.length).toBeGreaterThanOrEqual(3);
+    expect(FINALE_STORY.panels.at(-1)?.speaker).toBe('wick');
+    for (const p of FINALE_STORY.panels) {
+      const file = p.image.replace(/^.*assets\//, 'public/assets/');
+      expect(existsSync(file), file).toBe(true);
     }
   });
 });

@@ -6,9 +6,9 @@ import type { LandId } from '../types';
 export type Screen =
   | { name: 'home' }
   | { name: 'classic'; seed: number; runKey: number }
-  /** `story` opens the map with a story playing: `true` for the opening (?story=1), or a
-   *  land's id for its arrival story (?story=<land id>). */
-  | { name: 'journey'; story?: true | LandId }
+  /** `story` opens the map with a story playing: `true` for the opening (?story=1), a land's
+   *  id for its arrival story (?story=<land id>), or 'finale' (?story=finale). */
+  | { name: 'journey'; story?: true | LandId | 'finale' }
   | { name: 'level'; levelId: number; runKey: number }
   | { name: 'settings'; from: Screen }
   | { name: 'admin' };

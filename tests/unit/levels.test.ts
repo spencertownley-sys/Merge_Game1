@@ -22,9 +22,33 @@ describe('Journey level content', () => {
     }
   });
 
-  it('covers the first eleven lands, into wave 3 (up to Starlit Harbor)', () => {
+  it('covers every land, ending in the Skylight Sanctuary', () => {
     const lands = new Set(LEVELS.map((l) => l.land));
-    for (const land of LANDS.slice(0, 11)) expect(lands.has(land.id), land.name).toBe(true);
+    for (const land of LANDS) expect(lands.has(land.id), land.name).toBe(true);
+    expect(LEVELS.at(-1)!.land).toBe('skylight-sanctuary');
+  });
+
+  it('makes the finale possible: its frozen fragments combine into the apex merge', () => {
+    const finale = LEVELS.at(-1)!;
+    expect(finale.goals.some((g) => g.type === 'apex')).toBe(true);
+    // Merge equal fragments pairwise (smallest first) and see whether two tier-11s appear.
+    const tiers = (finale.obstacles ?? [])
+      .filter((o) => o.type === 'ice')
+      .map((o) => (o.type === 'ice' ? o.tier : 0))
+      .sort((a, b) => a - b);
+    let merged = true;
+    while (merged) {
+      merged = false;
+      for (let i = 0; i + 1 < tiers.length; i++) {
+        if (tiers[i] === tiers[i + 1] && tiers[i]! < TIER_COUNT) {
+          tiers.splice(i, 2, tiers[i]! + 1);
+          tiers.sort((a, b) => a - b);
+          merged = true;
+          break;
+        }
+      }
+    }
+    expect(tiers.filter((t) => t === TIER_COUNT).length).toBeGreaterThanOrEqual(2);
   });
 
   it('keeps Starlit Harbor a breather: no level there can be lost on a budget', () => {
@@ -58,8 +82,11 @@ describe('Journey level content', () => {
     }
   });
 
-  it('keeps every Mistvale Marsh level foggy and fog out of the other lands so far', () => {
-    for (const l of LEVELS) expect(l.previewCount === 0, l.name).toBe(l.land === 'mistvale-marsh');
+  it('keeps every Mistvale Marsh level foggy, and fog elsewhere only on the final climb', () => {
+    for (const l of LEVELS) {
+      if (l.land === 'mistvale-marsh') expect(l.previewCount, l.name).toBe(0);
+      else if (l.land !== 'sunreach-spire') expect(l.previewCount, l.name).not.toBe(0);
+    }
   });
 
   it('gives every land with levels a closing boss that asks for more than its opener', () => {

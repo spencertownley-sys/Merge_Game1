@@ -2,7 +2,7 @@
 // later land can have a short arrival story that says what is new there and moves the Act II
 // mystery along (why did the Skylight crack?). Art is in public/assets/story/.
 
-import { introPanelUrl, landStoryPanelUrl } from '../render/assetUrls';
+import { finalePanelUrl, introPanelUrl, landStoryPanelUrl } from '../render/assetUrls';
 import type { LandId } from '../types';
 
 export interface StoryPanel {
@@ -161,4 +161,63 @@ export const LAND_STORIES: Partial<Record<LandId, LandStory>> = {
       },
     ],
   },
+  'sunreach-spire': {
+    finishLabel: 'Start the climb',
+    panels: [
+      {
+        image: landStoryPanelUrl('sunreach-spire', 1),
+        text: 'Sunreach Spire rises above every land. Its stairs wind up into the dark, and not one window is lit.',
+      },
+      {
+        image: landStoryPanelUrl('sunreach-spire', 2),
+        speaker: 'wick',
+        text: "Whatever happened up there, we're nearly there. Fog, wind, narrow ledges, frozen motes: everything we've learned, all at once. Steady now.",
+      },
+      {
+        image: landStoryPanelUrl('sunreach-spire', 3),
+        speaker: 'wick',
+        text: "Every floor we light, another window glows. And the door at the very top is sealed with light. Let's see what's waiting.",
+      },
+    ],
+  },
+  'skylight-sanctuary': {
+    finishLabel: 'Gather the light',
+    panels: [
+      {
+        image: landStoryPanelUrl('skylight-sanctuary', 1),
+        speaker: 'wick',
+        text: 'A letter… from the Skylight itself! "I could not light every land alone. So I will become many small lights, and every land will keep one."',
+      },
+      {
+        image: landStoryPanelUrl('skylight-sanctuary', 2),
+        text: 'Beyond the tower lies the Skylight Sanctuary, open to the sky. Where the Skylight hung there is only empty air, and frozen fragments of its light rest on the floor.',
+      },
+      {
+        image: landStoryPanelUrl('skylight-sanctuary', 3),
+        speaker: 'wick',
+        text: 'It never broke at all. It shared itself! Thaw the fragments and let them find each other. Not to take the light back, but so it can shine for everyone.',
+      },
+    ],
+  },
+};
+
+/** The finale and epilogue: plays once the last Journey level is won, and from the
+ *  Sanctuary's map card (or ?story=finale) after that. */
+export const FINALE_STORY: LandStory = {
+  finishLabel: 'The end',
+  panels: [
+    {
+      image: finalePanelUrl(1),
+      text: 'The fragments find each other, and the Skylight shines again, whole and bright above the Sanctuary.',
+    },
+    {
+      image: finalePanelUrl(2),
+      text: 'Its light reaches every land, and every land keeps a little glow of its own: the windmills, the lighthouse, the festival lanterns, the aurora…',
+    },
+    {
+      image: finalePanelUrl(3),
+      speaker: 'wick',
+      text: 'We did it, Keeper. The Skylight shares its light, and so do the lands. Come back any time: every level is still here, and so am I.',
+    },
+  ],
 };

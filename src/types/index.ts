@@ -125,6 +125,8 @@ export interface Settings {
   introSeen: boolean;
   /** Lands whose arrival story has played once (journey/stories.ts). */
   landStoriesSeen: LandId[];
+  /** The finale (journey/stories.ts FINALE_STORY) has played once. */
+  finaleSeen: boolean;
 }
 
 export type SettingKey = keyof Settings;
